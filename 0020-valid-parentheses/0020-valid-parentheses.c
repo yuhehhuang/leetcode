@@ -16,15 +16,33 @@ bool isValid(char* s) {
         }
         else if(size>0&&s[i]==')'&&st[size-1]=='('){
             size--;
-            st = realloc(st,size);
+            if(size==0){
+                free(st);
+                st=NULL;
+            }
+            else{
+                st= realloc(st,size);
+            }
         }
         else if(size>0&&s[i]==']'&&st[size-1]=='['){
             size--;
-            st= realloc(st,size);
+            if(size==0){
+                free(st);
+                st=NULL;
+            }
+            else{
+                st= realloc(st,size);
+            }
         }
         else if(size>0&&s[i]=='}'&&st[size-1]=='{'){
             size--;
-            st = realloc(st,size);
+            if(size==0){
+                free(st);
+                st=NULL;
+            }
+            else{
+               st = realloc(st,size); 
+            }
         }
         else{
             return false;
