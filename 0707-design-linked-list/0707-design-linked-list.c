@@ -1,34 +1,35 @@
-struct linkedlist_node{
+typedef struct Node{
     int value;
-    struct linkedlist_node *next;
-}typedef Node;
+    struct Node *next;
+}Node;
 
-typedef struct {
-    Node *head;   
+typedef struct MyLinkedList{
+    Node* head;    
 } MyLinkedList;
 
-//addat tail 跟addat index都有機會加在頭部,會需要更新head
-//所以直接呼叫addat head處理就不用function寫得太亂
+
 MyLinkedList* myLinkedListCreate() {
-    MyLinkedList* obj =  (MyLinkedList*)malloc(sizeof(MyLinkedList)); 
+    MyLinkedList* obj=malloc(sizeof(struct MyLinkedList));
     obj->head=NULL;
     return obj;
 }
 
 int myLinkedListGet(MyLinkedList* obj, int index) {
-    Node *cur = obj->head;
-    while(cur!=NULL){
-        if(index==0){
-            return cur->value;
-        }
-        index--;
-        cur=cur->next;
+    if(obj==NULL||obj->head==NULL){
+        return -1;
     }
-    return -1;
+    Node * cur =obj->head;
+    while(cur&&index--){
+        cur =cur->next;
+    }
+    if(cur==NULL){
+        return -1;
+    }
+    return cur->value;
 }
 
 void myLinkedListAddAtHead(MyLinkedList* obj, int val) {
-    Node * unit = (Node*)malloc(sizeof(Node));
+    Node *unit = malloc(sizeof(Node));
     unit->value=val;
     if(obj->head==NULL){
         obj->head=unit;
@@ -36,87 +37,78 @@ void myLinkedListAddAtHead(MyLinkedList* obj, int val) {
     }
     else{
         unit->next=obj->head;
-        obj->head=unit;   
+        obj->head=unit;
     }
     return;
 }
 
 void myLinkedListAddAtTail(MyLinkedList* obj, int val) {
+    Node *unit = malloc(sizeof(Node));
+    unit->value =val;
+    unit->next=NULL;
     if(obj->head==NULL){
-        myLinkedListAddAtHead(obj,val);
+        obj->head=unit;
         return ;
     }
-    Node *unit = (Node*)malloc(sizeof(Node));
-    unit->value=val;
-    unit->next = NULL;
-    Node *cur = obj->head;
-    while(cur!=NULL&&cur->next!=NULL){
+    Node* cur =obj->head;
+    while(cur->next!=NULL){
         cur=cur->next;
     }
-    //此時cur指向最後一個節點
-    cur->next=unit;
-    return ;
+    cur->next = unit;
+    return;
 }
 
 void myLinkedListAddAtIndex(MyLinkedList* obj, int index, int val) {
-    if(obj==NULL){
-        return ;
-    }
     if(index==0){
         myLinkedListAddAtHead(obj,val);
+        return;
+    }
+    Node *unit = malloc(sizeof(Node));
+    unit->value= val;
+    Node dummy;
+    dummy.next = obj->head;
+    Node *cur = &dummy;
+    while(cur&&index--){
+        cur=cur->next;
+    }
+    // cur =NULL(非法) // cur->next ==NULL(add tail);
+    if(cur==NULL){
         return ;
     }
-    Node dummy;
-    dummy.next=obj->head;
-    Node* cur = &dummy;
-    while(cur){
-        if(index==0){
-           Node* unit=(Node*) malloc(sizeof(Node));
-           if(cur->next==NULL){
-            //case 加在尾巴
-            unit->next=NULL;
-           }
-           else{
-            //case 新增的位置後面有節點
-            unit->next = cur->next;
-           }
-           unit->value=val;
-           cur->next=unit;
-           return ;
-        }
-        cur=cur->next;
-        index--;
+    if(cur->next==NULL){
+        cur->next = unit;
+        unit->next=NULL;
+    }
+    else{
+        unit->next = cur->next;
+        cur->next = unit;
     }
     return ;
-
 }
 
 void myLinkedListDeleteAtIndex(MyLinkedList* obj, int index) {
-    if(obj==NULL||obj->head==NULL){
-        return ;
-    }
     Node dummy;
     dummy.next=obj->head;
-    Node* cur = &dummy;
-    while(index>0&&cur!=NULL){
-        cur =cur->next;
-        index--;
+    Node *cur = &dummy;
+    while(cur&&index--){
+        cur=cur->next;
     }
     if(cur==NULL||cur->next==NULL){
-        return;
+        return ;
     }
-    Node*tmp = cur->next;
-    cur->next =cur->next->next;
-    free(tmp);
+    Node *garbage = cur->next;
+    cur->next = cur->next->next;
+    free(garbage);
     obj->head=dummy.next;
+    return;
 }
 
 void myLinkedListFree(MyLinkedList* obj) {
-    Node* cur =obj->head;
+    Node *cur = obj->head;
     while(cur){
-        Node* tmp =cur->next;
-        free(cur);
-        cur = tmp;
+        Node *tmp = cur;
+        cur=cur->next;
+        free(tmp);
     }
     free(obj);
 }
